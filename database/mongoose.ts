@@ -1,33 +1,38 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
-if (!MONGODB_URI) throw new Error('Please define the MONGODB_URI environment variable');
-
 declare global {
-    var mongooseCache: {
-        conn: typeof mongoose | null
-        promise: Promise<typeof mongoose> | null
-    }
+  var mongooseCache: {
+    conn: typeof mongoose | null;
+    promise: Promise<typeof mongoose> | null;
+  };
 }
 
-let cached = global.mongooseCache || (global.mongooseCache = { conn: null, promise: null });
+let cached =
+  global.mongooseCache ||
+  (global.mongooseCache = { conn: null, promise: null });
 
 export const connectToDatabase = async () => {
-    if (cached.conn) return cached.conn;
+  if (!MONGODB_URI)
+    throw new Error("Please define the MONGODB_URI environment variable");
 
-    if (!cached.promise) {
-        cached.promise = mongoose.connect(MONGODB_URI, { bufferCommands: false });
-    }
+  if (cached.conn) return cached.conn;
 
-    try {
-        cached.conn = await cached.promise;
-    } catch (e) {
-        cached.promise = null;
-        console.error('MongoDB connection error. Please make sure MongoDB is running. ' + e);
-        throw e;
-    }
+  if (!cached.promise) {
+    cached.promise = mongoose.connect(MONGODB_URI, { bufferCommands: false });
+  }
 
-    console.info('Connected to MongoDB');
-    return cached.conn;
-}
+  try {
+    cached.conn = await cached.promise;
+  } catch (e) {
+    cached.promise = null;
+    console.error(
+      "MongoDB connection error. Please make sure MongoDB is running. " + e,
+    );
+    throw e;
+  }
+
+  console.info("Connected to MongoDB");
+  return cached.conn;
+};
